@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Serve Sync - Events</title>
+</head>
+<body>
+<h2>Available Events</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>Title</th>
+        <th>Location</th>
+        <th>Start</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="event : ${events}">
+        <td th:text="${event.title}"></td>
+        <td th:text="${event.location}"></td>
+        <td th:text="${event.startTime}"></td>
+        <td>
+            <a th:href="@{'/volunteer/events/' + ${event.id} + '/register'}">Participate</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Serve Sync | Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #020617;
+            --bg-soft: #0b1220;
+            --card: #020617;
+            --accent: #3b82f6;
+            --accent-soft: #dbeafe;
+            --border: #1f2937;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --danger: #ef4444;
+            --radius-lg: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, #1d4ed8 0, #020617 45%, #020617 100%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 16px 16px 32px;
+        }
+
+        /* Top bar */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            backdrop-filter: blur(16px);
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background: radial-gradient(circle at 30% 20%, #93c5fd, #1d4ed8 50%, #0b1120 85%);
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.6);
+        }
+
+        .brand-title {
+            font-weight: 650;
+            letter-spacing: 0.03em;
+            font-size: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        .user-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.8);
+            font-size: 0.84rem;
+        }
+
+        .btn-logout {
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            padding: 5px 12px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.12s ease, color 0.12s, border-color 0.12s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: var(--danger);
+        }
+
+        /* Main header */
+
+        .headline {
+            margin: 6px 4px 18px;
+        }
+
+        .headline-title {
+            font-size: clamp(1.6rem, 2.2vw, 2rem);
+            font-weight: 650;
+            margin: 0 0 4px;
+        }
+
+        .headline-sub {
+            margin: 0;
+            font-size: 0.94rem;
+            color: var(--muted);
+            max-width: 520px;
+        }
+
+        /* Cards layout */
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 800px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 16px 16px 14px;
+            box-shadow:
+                    0 14px 34px rgba(15, 23, 42, 0.8),
+                    0 0 0 1px rgba(15, 23, 42, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .role-badge {
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(96, 165, 250, 0.7);
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--accent-soft);
+        }
+
+        .card-body {
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        .card-footer {
+            margin-top: 2px;
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.86rem;
+            text-decoration: none;
+            padding: 7px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(59, 130, 246, 0.6);
+            background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.35), transparent 55%);
+            color: var(--accent-soft);
+            transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+        }
+
+        .card-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35);
+        }
+
+        .card-link span:last-child {
+            font-size: 0.95rem;
+        }
+
+        .admin-note {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- Top bar with app name, user, and logout -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true"></div>
+            <div>
+                <div class="brand-title">Serve Sync</div>
+                <div style="font-size: 0.78rem; color: var(--muted);">Community & Volunteering Platform</div>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <div class="user-pill">
+                Signed in as
+                <strong sec:authentication="name">User</strong>
+            </div>
+
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn-logout">
+                    <span aria-hidden="true">⟲</span>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Greeting -->
+    <section class="headline">
+        <h1 class="headline-title">Welcome back 👋</h1>
+        <p class="headline-sub">
+            Choose what you want to do today. Your options are based on your assigned roles
+            in Serve Sync.
+        </p>
+    </section>
+
+    <!-- Role-based action cards -->
+    <section class="card-grid">
+        <!-- Volunteer -->
+        <article class="card" sec:authorize="hasRole('VOLUNTEER')">
+            <div>
+                <div class="card-header">
+                    <h2 class="card-title">Volunteer</h2>
+                    <span class="role-badge">VOLUNTEER</span>
+                </div>
+                <p class="card-body">
+                    Discover upcoming events that need helping hands. View details and register
+                    as a volunteer for causes you care about.
+                </p>
+            </div>
+            <div class="card-footer">
+                <a class="card-link" th:href="@{/volunteer/events}">
+                    <span>Browse events</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </article>
+
+        <!-- NGO -->
+        <article class="card" sec:authorize="hasRole('NGO')">
+            <div>
+                <div class="card-header">
+                    <h2 class="card-title">NGO Dashboard</h2>
+                    <span class="role-badge">NGO</span>
+                </div>
+                <p class="card-body">
+                    Create and manage NGO events, track participation, and keep your campaigns
+                    organized in one place.
+                </p>
+            </div>
+            <div class="card-footer">
+                <a class="card-link" th:href="@{/ngo/events}">
+                    <span>Manage NGO events</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </article>
+
+        <!-- Organizer -->
+        <article class="card" sec:authorize="hasRole('ORGANIZER')">
+            <div>
+                <div class="card-header">
+                    <h2 class="card-title">Event Organizer</h2>
+                    <span class="role-badge">ORGANIZER</span>
+                </div>
+                <p class="card-body">
+                    Plan events, coordinate volunteers, and monitor progress with tools built
+                    for event organizers.
+                </p>
+            </div>
+            <div class="card-footer">
+                <a class="card-link" th:href="@{/organizer/events}">
+                    <span>Organizer tools</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </article>
+
+        <!-- Donor -->
+        <article class="card" sec:authorize="hasRole('DONOR')">
+            <div>
+                <div class="card-header">
+                    <h2 class="card-title">Donor</h2>
+                    <span class="role-badge">DONOR</span>
+                </div>
+                <p class="card-body">
+                    Review your donations, see which campaigns you’ve supported, and track the
+                    impact of your contributions.
+                </p>
+            </div>
+            <div class="card-footer">
+                <a class="card-link" th:href="@{/donor/donations}">
+                    <span>View my donations</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </article>
+
+        <!-- Admin -->
+        <article class="card" sec:authorize="hasRole('ADMIN')">
+            <div>
+                <div class="card-header">
+                    <h2 class="card-title">Admin Panel</h2>
+                    <span class="role-badge">ADMIN</span>
+                </div>
+                <p class="card-body">
+                    Manage users, roles, and system settings. Keep Serve Sync running smoothly
+                    for everyone.
+                </p>
+            </div>
+            <div class="card-footer">
+                <a class="card-link" th:href="@{/admin/users}">
+                    <span>Open admin panel</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <p class="admin-note">
+        Tip: if a card is missing, your account might not have that role assigned yet.
+    </p>
+</div>
+</body>
+</html>
